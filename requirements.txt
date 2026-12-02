@@ -1,0 +1,7 @@
+playwright>=1.40
+textual>=0.80
+rich>=13
+beautifulsoup4>=4.12
+lxml>=5
+pygments>=2.17
+pypdf>=4
