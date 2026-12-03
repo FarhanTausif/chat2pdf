@@ -1,0 +1,21 @@
+.paged .hero{margin-top:0}
+.paged h1,.paged h2,.paged h3,.paged h4{break-after:avoid}
+.paged .who{break-after:avoid}
+.paged .user{break-inside:avoid}
+.paged .assistant{break-inside:auto}
+.paged pre.hl,.paged table,.paged figure,.paged blockquote,.paged img{break-inside:avoid}
+.paged pre.hl{max-height:230mm;overflow:hidden}
+.paged thead{display:table-header-group}
+.paged tr{break-inside:avoid}
+.paged .diagram{max-height:230mm;width:auto}
+.paged .wide-block{page:wide;break-before:page;break-after:page;max-height:none}
+.cover{page:cover;break-after:page;min-height:240mm;display:flex;flex-direction:column;justify-content:center;padding:20mm}
+.cover .cover-title{font-size:32px;font-weight:700;line-height:1.2;margin:0 0 18px}
+.cover .meta{font-size:13px}
+.cover .src{margin-top:16px}
+.toc{break-after:page;padding-top:4mm}
+.toc .toc-title{font-size:22px;font-weight:700;line-height:1.3;margin:0 0 .5em}
+.toc ol{line-height:1.9}
+.toc a{text-decoration:none}
+@page cover{size:A4;margin:0;background:var(--bg)}
+@page wide{size:A4 landscape;margin:12mm}

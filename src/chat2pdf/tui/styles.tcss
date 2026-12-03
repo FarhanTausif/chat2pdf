@@ -1,0 +1,29 @@
+Screen { background: #0a0a14; align-horizontal: center; }
+#wrap { width: 92; max-width: 100%; height: auto; padding: 0 1; }
+#banner { height: 6; content-align: center middle; width: 100%; margin-top: 1; }
+#tag { text-align: center; width: 100%; color: #a5a5c0; margin-bottom: 1; }
+#chips { text-align: center; width: 100%; margin-bottom: 1; }
+.card { border: round #3b2a6b; padding: 0 2; margin-bottom: 1; height: auto; background: #10101e; }
+.card:focus-within { border: round #ff3d9a; }
+.h { color: #b052ff; text-style: bold; margin-top: 0; }
+Input { background: #0a0a14; border: tall #2a2a48; }
+Input:focus { border: tall #06d6dc; }
+#formats { height: auto; margin-bottom: 0; }
+.fmt { width: 1fr; height: auto; padding: 0 1; }
+.fmt Button { width: 100%; height: 3; text-style: bold; border: none; }
+.fmt Static { color: #8b8ba8; text-align: center; width: 100%; }
+#b-pageless { background: #d6249f; color: white; }
+#b-pageless:hover { background: #ff3d9a; }
+#b-paged { background: #0891b2; color: white; }
+#b-paged:hover { background: #06d6dc; color: #021; }
+#opts { height: 3; margin-bottom: 1; }
+#opts Label { padding: 1 1 0 1; color: #a5a5c0; }
+#opts Switch { background: #0a0a14; }
+#out { width: 1fr; }
+#run { display: none; }
+ProgressBar { width: 100%; padding: 0; }
+Bar > .bar--bar { color: #b052ff; }
+Bar > .bar--complete { color: #06d6dc; }
+#status { color: #e8e8f5; margin: 1 0 0 0; }
+RichLog { height: 7; background: #0a0a14; border: none; color: #8b8ba8; }
+#result { display: none; margin-top: 0; }

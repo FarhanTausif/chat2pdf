@@ -4,3 +4,17 @@ __pycache__/
 
 # Ignore virtual environment directories
 .venv/
+
+# Ignore test/build artifacts
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Ignore local output/debug
+*.pdf
+*.html
+*.png
+!src/chat2pdf/assets/
+!tests/
