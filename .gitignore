@@ -17,4 +17,5 @@ dist/
 *.html
 *.png
 !src/chat2pdf/assets/
+!src/chat2pdf/templates/document.html
 !tests/
