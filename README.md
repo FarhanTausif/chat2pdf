@@ -1,100 +1,170 @@
 # chat2pdf ✦ shared AI chat link → PDF
 
-A colourful terminal app that turns any shared chat link (ChatGPT, Claude, Gemini,
-Grok, DeepSeek, Qwen, …) into a clean PDF in one of two layouts:
+A modular Python package that turns any shared AI chat link into a high-fidelity PDF.
+Supports ChatGPT, Claude, Gemini, Grok, DeepSeek, Qwen, and many others.
 
-| Option | What you get |
-|---|---|
-| **Pageless** (F1) | One continuous page, as tall as the chat. Reads like the original. |
-| **With Pages** (F2) | A4 pages, page numbers + title in the footer, print-ready. |
+## Quick start
+
+1. **Install dependencies** (from the repo root):
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   playwright install chromium
+   ```
+
+2. **Convert a shared link** (headless; requires `-m`):
+
+   ```bash
+   python chat2pdf.py https://chatgpt.com/share/XXXX -m both
+   ```
+
+   Or with the TUI (no `-m` needed):
+
+   ```bash
+   python chat2pdf.py
+   ```
+
+3. **Find your PDF** in the current directory or `-o` output folder.
 
 ## Install
 
-Modern Debian/Ubuntu block `pip install` system-wide (PEP 668), so use a virtual environment:
-
 ```bash
-cd ~/Downloads/Chat2pdf
-
-sudo apt install python3-venv        # only if the next command errors
+# From repo root
 python3 -m venv .venv
 source .venv/bin/activate
-
 pip install -r requirements.txt
-playwright install chromium
 ```
 
-If Chromium later fails to launch with missing-library errors, install its system
-dependencies once:
-
+If Chromium fails with missing-library errors:
 ```bash
 sudo .venv/bin/playwright install-deps chromium
 ```
 
+Or install as a package:
+```bash
+pip install -e .              # editable
+# or: pip install chat2pdf     # from PyPI when published
+```
+
 ## Run
 
-Activate the environment first (once per terminal session):
-
 ```bash
-cd ~/Downloads/Chat2pdf
-source .venv/bin/activate
-```
+# TUI (no `-m` required)
+python chat2pdf.py
 
-Then:
-
-```bash
-python chat2pdf.py                                   # launch the TUI
-python chat2pdf.py <share-link> -m pageless          # headless; pageless | paged | both
+# Headless CLI
+python chat2pdf.py <share-link> -m pageless|paged|both
 python chat2pdf.py <share-link> -m both --theme dark -o ~/Desktop
+python chat2pdf.py <share-link> -m paged --cover --toc --wide-blocks landscape
 ```
 
-Leave the environment with `deactivate`.
-
-### Run it from anywhere with an alias
-
-Add this line to `~/.bashrc` (or `~/.zshrc` if you use zsh):
+### Alias for global access
 
 ```bash
-alias chat2pdf='~/Downloads/Chat2pdf/.venv/bin/python ~/Downloads/Chat2pdf/chat2pdf.py'
+alias chat2pdf='~/path/to/Chat2pdf/.venv/bin/python ~/path/to/Chat2pdf/chat2pdf.py'
 ```
 
-Reload your shell config:
+## CLI Flags
 
-```bash
-source ~/.bashrc
-```
+| Flag | Description |
+|------|-------------|
+| `-m, --mode` | `pageless`, `paged`, or `both` (required for headless) |
+| `--theme` | `light` or `dark` |
+| `--cover` | Add cover page (paged mode) |
+| `--toc` | Add table of contents (paged mode) |
+| `--diagrams` | `auto` (re-render Mermaid), `capture` (site SVG only), `off` (source only) |
+| `--wide-blocks` | `scale` (shrink font, default) or `landscape` (own A4 landscape page) |
+| `--provider` | Force extractor (e.g., `chatgpt`, `claude`) |
+| `--raw` | Full-page visual capture (fallback) |
+| `--headed` | Show browser (for bot checks/logins) |
+| `--debug-html` | Save intermediate HTML for inspection |
+| `-o, --output` | Output directory |
 
-Now, from any folder and without activating the venv:
-
-```bash
-chat2pdf                                  # TUI
-chat2pdf <share-link> -m both             # headless
-```
-
-(If you move the project folder, update the two paths in the alias.)
-
-## TUI keys
+## TUI Keys
 
 `F1` pageless · `F2` paged · `Ctrl+T` dark PDF · `Ctrl+R` reset · `Ctrl+Q` quit
 
-## Flags
+## How It Works
 
-`--theme light|dark` · `--provider NAME` (force an extractor) · `--raw` (print the whole
-page as-is) · `--headed` (show the browser, useful for bot checks) · `-o FOLDER`
+1. **Launch** headless Chromium (Playwright) and navigate to the share link
+2. **Scroll** to load all messages, then **extract** with per-provider selectors
+3. **Prepare** diagrams: capture site SVG/canvas/images, queue Mermaid for re-render
+4. **Sanitize** HTML: keep semantic structure, strip UI chrome/unsafe content
+5. **Build** styled HTML with template (KaTeX, Pygments, custom CSS)
+6. **Render** PDF: pageless (tall page) or paged (A4, tagged, outlined, footer)
+7. **Post-process** with pypdf: metadata, cover/TOC assembly, atomic write
 
-## How it works
-1. Opens the link in headless Chromium (share pages are JavaScript apps, so plain HTTP can't read them).
-2. Scrolls to load everything, then extracts messages with a per-provider extractor
-   (generic heuristics for unknown sites).
-3. Cleans the HTML, syntax-highlights code, rebuilds it in a uniform template.
-4. Prints it with Chromium: a single tall page (pageless) or A4 (paged).
-5. If no chat structure is recognised, it falls back to printing the full rendered page.
+## Diagram Handling
 
-## Good to know
-- **Provider selectors will drift.** These sites change their markup often. If a site comes
-  out wrong, use `--raw`, or edit its entry in `JS_EXTRACT` (a few lines each).
-- **Bot checks / logins.** Some sites challenge headless browsers. Use `--headed` and solve it
-  once. Only public share links work; private chats need login.
-- **Math** is typeset with KaTeX from a CDN, so it needs internet; offline you get the TeX source.
-- **Very long chats**: Chromium caps one PDF page at 200 in, so a pageless PDF taller than that
-  continues onto extra tall pages (you'll see a note).
-- Only convert chats you have the right to export.
+| Source | Strategy |
+|--------|----------|
+| Site-rendered SVG | Extracted, sanitized, embedded as base64 `<img>` (vector preserved) |
+| `<canvas>` / `<img>` | Captured via `toDataURL` / `src`, embedded as base64 |
+| Mermaid source (`graph TD…`) | Re-rendered with vendored `mermaid@11` (offline-capable) |
+| CSS diagrams / unknown | Screenshot fallback (page-level) + note |
+
+**Never silently drops visuals** — every diagram attempt either succeeds or falls back with a note.
+
+## Providers
+
+Built-in extractors: `chatgpt`, `claude`, `gemini`, `grok`, `deepseek`, `qwen`, `copilot`, `kimi`, `mistral`, `perplexity`, `poe`.
+
+Unknown hosts fall back to generic heuristics. Selectors live in `src/chat2pdf/extract/js/extract.js`.
+
+## Project Structure
+
+```
+src/chat2pdf/
+├── __main__.py          # Entry point (thin shim)
+├── cli.py               # Argument parsing
+├── converter.py         # Conversion orchestration
+├── models.py            # Data models & options
+├── config.py            # Provider & theme config
+├── naming.py            # Output filename logic
+├── errors.py            # Custom exceptions
+├── browser/             # Playwright lifecycle
+├── extract/             # DOM extraction (JS + Python)
+├── sanitize.py          # HTML cleaning & preservation
+├── render/              # PDF rendering pipeline
+│   ├── __init__.py      # render_conversation entry
+│   ├── document.py      # HTML template build
+│   ├── diagrams.py      # Mermaid rendering
+│   ├── pageless.py      # Tall-page writer
+│   └── paged.py         # A4 writer (tagged/outline)
+├── templates/           # HTML/CSS templates
+└── assets/mermaid/      # Vendored mermaid@11
+```
+
+## Development
+
+```bash
+# Install dev deps
+pip install -e .[test]
+
+# Lint & format
+python -m ruff check src tests chat2pdf.py
+python -m ruff format src tests chat2pdf.py
+
+# Tests
+python -m pytest tests/unit -q       # fast, no browser
+python -m pytest tests/browser -q    # needs Chromium
+python -m pytest -q                  # all
+```
+
+## Good to Know
+
+- **Provider selectors drift** — sites change markup. Use `--raw` or edit `extract/js/extract.js`.
+- **Bot checks / logins** — use `--headed` to solve challenges. Private chats need login.
+- **Math** uses KaTeX CDN (needs internet); offline shows TeX source.
+- **Long chats** — Chromium caps one PDF page at 200 in; pageless splits with a note.
+- **Only convert chats you have the right to export.**
+
+- **Claude fix**: Assistant responses now extracted via `[data-testid="assistant-message"]`
+- **ChatGPT fix**: Title uses the real chat name instead of generic "Check out this chat"
+- **Deepseek note**: Share pages are virtualized — only ~2 messages exist in the DOM
+
+## License
+
+MIT

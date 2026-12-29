@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>$title</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+$katex_head
+<style>
+:root{--bg:$bg;--fg:$fg;--muted:$muted;--card:$card;--border:$border;--accent:$accent;--accent-soft:$accent_soft;--accent-faint:$accent_faint;--code:$code;--codefg:$codefg}
+$screen_css
+$print_css
+$pygments_css
+</style></head>
+<body class="$mode" data-c2p-wide="$wide_blocks">
+$cover
+$toc
+<header class="hero"><h1>$title</h1>
+<div class="meta"><span class="pill">$pname</span><span>$count messages</span><span>$date</span></div>
+<div class="src">$url</div></header>
+$messages
+<div class="foot">Exported with chat2pdf &middot; $date</div>
+$katex_tail
+$fit_script
+</body></html>

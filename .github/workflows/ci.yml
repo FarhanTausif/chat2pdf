@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .[test]
+
+      - name: Install Chromium
+        run: |
+          playwright install chromium --with-deps
+
+      - name: Run Ruff
+        run: python -m ruff check src tests chat2pdf.py
+
+      - name: Check Ruff formatting
+        run: python -m ruff format --check src tests chat2pdf.py
+
+      - name: Run unit tests
+        run: python -m pytest tests/unit -q
+
+      - name: Run browser tests
+        run: python -m pytest tests/browser -q
