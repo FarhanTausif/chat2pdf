@@ -72,5 +72,9 @@
     out.push({role: it.role, html: c.innerHTML});
   }
   const og = document.querySelector('meta[property="og:title"]');
-  return {title: (og && og.content) || document.title || '', messages: out, notes};
+  // Prefer document.title (real chat name) over og:title (generic share-shell text).
+  // ChatGPT share pages set og:title="Check out this chat" while document.title has the actual name.
+  // Deepseek: document.title="DeepSeek - Into the Unknown", og:title="Shared Conversation - DeepSeek".
+  // Claude: document.title="Claude", og:title="Claude".
+  return {title: (document.title && document.title.trim()) || (og && og.content) || '', messages: out, notes};
 }

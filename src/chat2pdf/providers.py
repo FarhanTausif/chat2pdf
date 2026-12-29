@@ -24,7 +24,7 @@ PROVIDERS: dict[str, Provider] = {
         hosts=("claude.ai",),
         extractor_js="""(q, U, A) => [
             ...q('[data-testid="user-message"]').map(U),
-            ...q('.font-claude-response, .font-claude-message, [class*="font-claude-response"]').map(A),
+            ...q('[data-testid="assistant-message"]').map(A),
         ]""",
     ),
     "gemini": Provider(
@@ -53,8 +53,11 @@ PROVIDERS: dict[str, Provider] = {
         color="#4d6bfe",
         hosts=("deepseek.com",),
         extractor_js="""(q, U, A) => q('.ds-message').map(e => {
+            const think = e.querySelector('.ds-think-content');
             const md = e.querySelector('.ds-markdown');
-            return md ? A(md) : U(e);
+            if (think) return A(think.parentElement);
+            if (md) return U(md);
+            return U(e);
         })""",
     ),
     "qwen": Provider(

@@ -17,6 +17,7 @@ _GENERIC_TITLES = {
     "deepseek",
     "qwen",
     "shared conversation",
+    "check out this chat",
 }
 
 
@@ -28,7 +29,7 @@ def slugify(text: str, n: int = 60) -> str:
 def clean_title(raw: str, provider: str, first_user: str) -> str:
     t = _TITLE_SUFFIX.sub("", raw or "").strip()
     if not t or t.lower() in _GENERIC_TITLES:
-        t = re.sub(r"\s+", " ", first_user).strip()[:80]
+        t = re.sub(r"\s+", " ", first_user).strip()[:200]
     return t or f"Chat with {provider_meta(provider)[0]}"
 
 
