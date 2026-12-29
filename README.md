@@ -1,17 +1,32 @@
 # chat2pdf ✦ shared AI chat link → PDF
 
-A modular Python package that turns any shared chat link (ChatGPT, Claude, Gemini,
-Grok, DeepSeek, Qwen, …) into a high-fidelity PDF with diagram preservation.
+A modular Python package that turns any shared AI chat link into a high-fidelity PDF.
+Supports ChatGPT, Claude, Gemini, Grok, DeepSeek, Qwen, and many others.
 
-## Features
+## Quick start
 
-- **Two layouts**: Pageless (continuous) or A4 paged with headers/footers/outline
-- **Diagram fidelity**: Mermaid (re-rendered), SVG (vector-preserved), canvas/images captured
-- **ASCII art & code**: Monospace, no-wrap, font-scaled to fit; optional landscape pages
-- **Structure preserved**: Tables, task lists, `<details>`, internal links, headings → outline
-- **Cover & TOC**: Optional cover page and auto-generated table of contents
-- **Tagged PDF**: Accessible, searchable, with bookmarks
-- **TUI + CLI**: Interactive terminal UI or scriptable command line
+1. **Install dependencies** (from the repo root):
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   playwright install chromium
+   ```
+
+2. **Convert a shared link** (headless; requires `-m`):
+
+   ```bash
+   python chat2pdf.py https://chatgpt.com/share/XXXX -m both
+   ```
+
+   Or with the TUI (no `-m` needed):
+
+   ```bash
+   python chat2pdf.py
+   ```
+
+3. **Find your PDF** in the current directory or `-o` output folder.
 
 ## Install
 
@@ -20,7 +35,6 @@ Grok, DeepSeek, Qwen, …) into a high-fidelity PDF with diagram preservation.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-playwright install chromium
 ```
 
 If Chromium fails with missing-library errors:
@@ -37,7 +51,7 @@ pip install -e .              # editable
 ## Run
 
 ```bash
-# TUI
+# TUI (no `-m` required)
 python chat2pdf.py
 
 # Headless CLI
@@ -146,6 +160,10 @@ python -m pytest -q                  # all
 - **Math** uses KaTeX CDN (needs internet); offline shows TeX source.
 - **Long chats** — Chromium caps one PDF page at 200 in; pageless splits with a note.
 - **Only convert chats you have the right to export.**
+
+- **Claude fix**: Assistant responses now extracted via `[data-testid="assistant-message"]`
+- **ChatGPT fix**: Title uses the real chat name instead of generic "Check out this chat"
+- **Deepseek note**: Share pages are virtualized — only ~2 messages exist in the DOM
 
 ## License
 
